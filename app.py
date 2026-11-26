@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -15,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 import abas
+import agenda
 import avatares
 import base
 import busca
@@ -93,14 +95,13 @@ def _placar_do_historico_uma_vez() -> None:
         log.exception("montar o placar pelo histórico falhou; tenta de novo na próxima abertura")
 
 
-def _ao_abrir() -> None:
+def _ao_abrir(fila_auto: list[tuple[int, Pedido]]) -> None:
     _placar_do_historico_uma_vez()
     _importar_historico_uma_vez()
     _virais_do_cache_uma_vez()
     _atualizar_se_velho()
-
-
-threading.Thread(target=_ao_abrir, daemon=True).start()
+    _rodar_fila(fila_auto)  # depois de atualizar: as duas juntas dividiriam a cota e as buscas
+    _conferir_varredura_auto_para_sempre()
 
 # Preenchido por janela.py quando roda como app desktop; no modo navegador fica None.
 _mostrar_janela: Callable[[], None] | None = None
@@ -247,27 +248,55 @@ def _termos_da_varredura(idioma: str, p: PedidoVarredura) -> list[str]:
     return list(dict.fromkeys(termos))
 
 
+def _enfileirar_varredura(p: PedidoVarredura) -> list[tuple[int, Pedido]]:
+    """Uma mineração por idioma, status 'na fila'. Monta todos os pedidos antes de gravar:
+    idioma sem termo não deixa os outros órfãos na fila."""
+    pedidos = [Pedido(termos=_termos_da_varredura(idioma, p), hl=idioma, gl=nichos.MERCADOS[idioma],
+                      periodo=p.periodo, por_termo=p.por_termo, max_videos=p.max_videos, min_views=p.min_views,
+                      idade_max_dias=p.idade_max_dias)
+               for idioma in p.idiomas]
+    return [(db.criar_mineracao(pedido.model_dump() | {"varredura": p.categorias}, "na fila"), pedido)
+            for pedido in pedidos]
+
+
+def _rodar_fila(fila: list[tuple[int, Pedido]]) -> None:
+    for n, (id_, pedido) in enumerate(fila):
+        db.atualizar(id_, status="rodando")
+        if _rodar(id_, pedido):  # bloqueado: os próximos idiomas só levariam 403 também
+            for resto, _ in fila[n + 1:]:
+                db.atualizar(resto, status="erro",
+                             erro="cancelada: o YouTube bloqueou as buscas; rode de novo mais tarde")
+            return
+
+
 @app.post("/api/varredura")
 def varredura(p: PedidoVarredura) -> dict[str, list[int]]:
     """Uma mineração por idioma, com os termos das categorias escolhidas; rodam em fila, uma por vez."""
-    fila: list[tuple[int, Pedido]] = []
-    for idioma in p.idiomas:
-        pedido = Pedido(termos=_termos_da_varredura(idioma, p), hl=idioma, gl=nichos.MERCADOS[idioma], periodo=p.periodo,
-                        por_termo=p.por_termo, max_videos=p.max_videos, min_views=p.min_views,
-                        idade_max_dias=p.idade_max_dias)
-        fila.append((db.criar_mineracao(pedido.model_dump() | {"varredura": p.categorias}, "na fila"), pedido))
-
-    def rodar_fila() -> None:
-        for n, (id_, pedido) in enumerate(fila):
-            db.atualizar(id_, status="rodando")
-            if _rodar(id_, pedido):  # bloqueado: os próximos idiomas só levariam 403 também
-                for resto, _ in fila[n + 1:]:
-                    db.atualizar(resto, status="erro",
-                                 erro="cancelada: o YouTube bloqueou as buscas; rode de novo mais tarde")
-                return
-
-    threading.Thread(target=rodar_fila, daemon=True).start()
+    fila = _enfileirar_varredura(p)
+    threading.Thread(target=_rodar_fila, args=(fila,), daemon=True).start()
     return {"ids": [id_ for id_, _ in fila]}
+
+
+def _enfileirar_varredura_auto() -> list[tuple[int, Pedido]]:
+    """A varredura do nicho (agenda.py), se venceu. Grava a hora ao enfileirar: se o YouTube
+    bloquear, a próxima tentativa fica para o dia seguinte em vez de insistir de hora em hora."""
+    if not agenda.vencida(base.meta_ler(agenda.CHAVE_META), datetime.now()):
+        return []
+    try:
+        fila = _enfileirar_varredura(PedidoVarredura(**agenda.PARAMETROS))
+    except Exception:
+        log.exception("varredura automática não enfileirou; tenta de novo na próxima conferência")
+        return []
+    base.meta_gravar(agenda.CHAVE_META, db.agora())
+    log.info("varredura automática enfileirada: minerações %s", [id_ for id_, _ in fila])
+    return fila
+
+
+def _conferir_varredura_auto_para_sempre() -> None:
+    """Com a janela aberta, confere de hora em hora se a varredura do nicho venceu."""
+    while True:
+        time.sleep(agenda.CONFERIR_A_CADA.total_seconds())
+        _rodar_fila(_enfileirar_varredura_auto())
 
 
 class Termo(BaseModel):
@@ -339,3 +368,8 @@ def ler(id_: int) -> dict[str, Any]:
     if m is None:
         raise HTTPException(404, "mineração não encontrada")
     return m
+
+
+# No fim do módulo: a varredura automática usa Pedido e PedidoVarredura, definidos acima. Enfileirada
+# antes de o painel abrir, para ele já achar a fila e mostrar o progresso; roda depois de atualizar.
+threading.Thread(target=_ao_abrir, args=(_enfileirar_varredura_auto(),), daemon=True).start()

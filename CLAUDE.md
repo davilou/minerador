@@ -47,6 +47,11 @@ Painel local que acha canais novos do YouTube com muitas views e poucos vídeos,
     - `candidatos.py` — a varredura testa uma fatia (`candidatos`, padrão 15/idioma); 2 buscas sem aprovar
       = descartado; quem aprova espera promoção no painel, que escreve no `nichos.json` (`nichos.adicionar`).
 
+11. `agenda.py` — varredura automática do nicho do canal (`economia_paises`, pt/en/es, ~1.000 unidades):
+    enfileirada ao abrir o app se a última tem 24 h+, roda depois do "Atualizar números"; com a janela aberta,
+    confere de hora em hora. A hora fica em `meta.varredura_auto`, gravada ao enfileirar (403 espera o dia seguinte).
+    O painel acha a fila ao abrir e ao voltar o foco (`conferirFila`).
+
 ## Chave da API
 
 `YOUTUBE_API_KEY` no ambiente ou no `.env` da raiz (fora do git; modelo em `.env.example`).

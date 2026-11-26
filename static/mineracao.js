@@ -133,6 +133,9 @@ async function enviar(e) {
   }
 }
 
+// A varredura automática (agenda.py) começa no servidor, sem o painel pedir: conferir a fila a acha.
+export const conferirFila = () => carregarHistorico();
+
 export function iniciarMineracao(callback) {
   aoTerminar = callback;
   $("form").onsubmit = enviar;

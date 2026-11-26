@@ -2,7 +2,7 @@
 import {atualizarBase, favoritar, listarCanais, listarNichos, listarVirais} from "./api.js";
 import {card, cardVideo, definirCategorias, esc, ha} from "./cards.js";
 import {definirCategoriasDescoberta, iniciarDescoberta} from "./descoberta.js";
-import {iniciarMineracao, montarVarredura} from "./mineracao.js";
+import {conferirFila, iniciarMineracao, montarVarredura} from "./mineracao.js";
 
 const $ = (id) => document.getElementById(id);
 const FILTROS = ["f-busca", "f-idioma", "f-categoria", "f-formato", "f-inscritos", "f-views", "f-videos", "f-ordem", "f-ordem-virais"];
@@ -200,6 +200,7 @@ function relerAoVoltar() {
   if (document.hidden || Date.now() - ultimaReleitura < RELER_AO_FOCAR_MS) return;
   ultimaReleitura = Date.now();
   carregar().catch((err) => avisar(`Não carregou a base: ${err.message}`, true));
+  conferirFila().catch((err) => avisar(`Não leu a fila de minerações: ${err.message}`, true));
 }
 window.addEventListener("focus", relerAoVoltar);
 document.addEventListener("visibilitychange", relerAoVoltar);
