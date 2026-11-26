@@ -191,3 +191,15 @@ iniciarMineracao(async (m) => {
          + (m.erro ? ` · ⚠ ${m.erro}` : ""), Boolean(m.erro));  // pronto com erro = termos de fora
 });
 carregarNichos().then(carregar).catch((err) => avisar(`Não carregou a base: ${err.message}`, true));
+
+// A base também muda por fora do painel (mineração ou favorito pela API): relê ao voltar para a janela.
+// O intervalo mínimo evita reler a cada clique de alt-tab.
+const RELER_AO_FOCAR_MS = 10_000;
+let ultimaReleitura = Date.now();
+function relerAoVoltar() {
+  if (document.hidden || Date.now() - ultimaReleitura < RELER_AO_FOCAR_MS) return;
+  ultimaReleitura = Date.now();
+  carregar().catch((err) => avisar(`Não carregou a base: ${err.message}`, true));
+}
+window.addEventListener("focus", relerAoVoltar);
+document.addEventListener("visibilitychange", relerAoVoltar);
