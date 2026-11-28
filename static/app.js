@@ -7,7 +7,7 @@ import {conferirFila, iniciarMineracao, montarVarredura} from "./mineracao.js";
 const $ = (id) => document.getElementById(id);
 const FILTROS = ["f-busca", "f-idioma", "f-categoria", "f-formato", "f-inscritos", "f-views", "f-videos", "f-ordem", "f-ordem-virais"];
 
-const ORDEM_ABAS = ["explodindo", "subindo", "outliers", "tracao", "novos", "favoritos", "todos"];
+const ORDEM_ABAS = ["nicho", "explodindo", "subindo", "outliers", "tracao", "novos", "favoritos", "todos"];
 const estado = {canais: [], virais: [], descricoes: {}, aba: lerAba()};
 
 function lerAba() {

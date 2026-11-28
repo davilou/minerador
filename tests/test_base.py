@@ -50,6 +50,14 @@ def test_card_traz_metricas_e_abas() -> None:
     assert c["subida_dia"] is None  # uma foto só
 
 
+def test_aba_meu_nicho_so_para_termo_da_categoria_da_varredura_automatica() -> None:
+    base.gravar(canal(), VIDEOS, "pt", ["como a china ficou rica"])  # termo de economia_paises
+    base.gravar(canal(id="UC2"), [Video("w1", "Outro", 90_000, 600, date(2026, 9, 21))], "pt", ["minecraft"])
+    abas_por_id = {c["id"]: c["abas"] for c in base.listar(HOJE)}
+    assert "nicho" in abas_por_id["UC1"]
+    assert "nicho" not in abas_por_id["UC2"]
+
+
 def test_canal_que_voltou_conta_so_a_fase_atual() -> None:
     antigos = [Video("velho", "Hit de 2021", 5_000_000, 600, date(2021, 3, 1))]
     novos = [Video("n1", "Volta 1", 80_000, 600, date(2026, 9, 22)),

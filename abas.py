@@ -18,6 +18,7 @@ TRACAO_VIEWS = 100_000        # …somam 100 mil views ou mais
 SUBIDA_MIN_DIAS = 0.5         # duas fotos com menos de 12 h entre si dão ruído, não crescimento
 
 DESCRICOES: dict[str, str] = {
+    "nicho": "Canais do seu nicho (categoria da varredura automática diária, agenda.py)",
     "explodindo": f"Menos de {EXPLODINDO_DIAS} dias postando e mais de {EXPLODINDO_VIEWS:,} views".replace(",", "."),
     "novos": f"Até {NOVO_DIAS} dias postando",
     "outliers": f"Um vídeo com {OUTLIER_FATOR}x ou mais a média dos outros vídeos do canal",

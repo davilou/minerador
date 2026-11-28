@@ -12,6 +12,7 @@ from datetime import date, datetime
 from typing import Any
 
 import abas
+import agenda
 import nichos
 from db import agora, conectar
 from metricas import Video, inicio_fase
@@ -129,15 +130,18 @@ def _card(c: dict[str, Any], videos: list[dict[str, Any]], fotos: list[abas.Foto
     views_fase = sum(v.views for v in fase)
     dias = abas.dias_postando(inicio, hoje)
     tracao, outlier, subida = abas.tracao_recente(vb, hoje), abas.fator_outlier(vb), abas.subida_por_dia(fotos)
+    categorias = nichos.categorias_de(json.loads(c["termos"]))
+    # "Meu Nicho": a categoria que a varredura automática minera todo dia
+    nicho = ["nicho"] if set(categorias) & set(agenda.PARAMETROS["categorias"]) else []
     return c | {
-        "termos": json.loads(c["termos"]), "categorias": nichos.categorias_de(json.loads(c["termos"])),
+        "termos": json.loads(c["termos"]), "categorias": categorias,
         "favorito": bool(c["favorito"]),
         "url": f"https://www.youtube.com/channel/{c['id']}",
         "inicio_fase": inicio.isoformat(), "hiato_dias": hiato, "views_fase": views_fase,
         "dias_postando": dias, "videos_mes": abas.por_mes(len(fase), dias),
         "views_mes": abas.por_mes(views_fase, dias), "tracao_30d": tracao,
         "fator_outlier": outlier, "subida_dia": subida,
-        "abas": abas.abas_do_canal(views_fase, dias, tracao, outlier, subida, bool(c["favorito"])),
+        "abas": abas.abas_do_canal(views_fase, dias, tracao, outlier, subida, bool(c["favorito"])) + nicho,
         "top": [{"id": v["id"], "titulo": v["titulo"], "views": v["views"], "short": v["duracao_s"] <= 180}
                 for v in videos[:3]],
     }
