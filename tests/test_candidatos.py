@@ -41,10 +41,10 @@ def test_ler_resposta_do_autocompletar() -> None:
 
 def test_de_titulos_gera_com_categoria_e_evidencia() -> None:
     for cid in ("UC1", "UC2", "UC3"):
-        canal_na_base(cid, ["Carl Jung e a sombra", "outro vídeo"], ["estoicismo"])
+        canal_na_base(cid, ["Viktor Frankl e a sombra", "outro vídeo"], ["estoicismo"])
     assert candidatos.de_titulos("pt") == 1
     [c] = candidatos.listar()
-    assert (c["termo"], c["origem"], c["categoria"], c["status"]) == ("carl jung", "titulos", "autoajuda", "novo")
+    assert (c["termo"], c["origem"], c["categoria"], c["status"]) == ("viktor frankl", "titulos", "autoajuda", "novo")
     assert c["evidencia"].startswith("3 canais: Canal UC1")
     assert candidatos.de_titulos("pt") == 0  # já é candidato: não volta
 
@@ -84,9 +84,9 @@ def test_revisar_descarta_quem_nao_rendeu() -> None:
 
 
 def test_promover_poe_no_nichos_e_some_dos_pendentes() -> None:
-    candidatos._gravar("pt", "titulos", [("carl jung", "autoajuda", "")])
-    assert candidatos.promover("carl jung", "pt", "autoajuda", None) == "autoajuda"
-    assert "carl jung" in nichos.termos("pt", ["autoajuda"])
+    candidatos._gravar("pt", "titulos", [("viktor frankl", "autoajuda", "")])
+    assert candidatos.promover("viktor frankl", "pt", "autoajuda", None) == "autoajuda"
+    assert "viktor frankl" in nichos.termos("pt", ["autoajuda"])
     assert candidatos.listar()[0]["status"] == "promovido" and candidatos.pendentes() == {}
     with pytest.raises(ValueError):
         candidatos.promover("não existe", "pt", "autoajuda", None)

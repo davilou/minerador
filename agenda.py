@@ -2,7 +2,8 @@
 Varredura automática: o que o app minera sozinho e quando. Regras puras; quem roda é app.py.
 
 Roda ao abrir o app e, com a janela aberta, de hora em hora confere se já venceu.
-Custo: ~350 unidades por idioma, de 10.000/dia divididos com o upload do Jogada de Mestre.
+Custo: ~350 unidades por idioma (5 idiomas ≈ 1.750/dia), de 10.000/dia divididos com o upload
+do Jogada de Mestre (1.600 por vídeo).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ CONFERIR_A_CADA = timedelta(hours=1)
 # por causa do 403 do YouTube em busca em massa (busca.py).
 PARAMETROS: dict[str, Any] = {
     "categorias": ["economia_paises"],
-    "idiomas": ["pt", "en", "es"],
+    "idiomas": ["pt", "en", "es", "de", "fr"],
     "periodo": "30d_views",
     "por_termo": 40,
     "max_videos": 60,

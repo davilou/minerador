@@ -10,7 +10,7 @@ Painel local que acha canais novos do YouTube com muitas views e poucos vídeos,
 
 ## Como minera
 
-0. `nichos.json` + `nichos.py` — varredura geral: 27 categorias com termos-semente em pt/en/es/de (editável;
+0. `nichos.json` + `nichos.py` — varredura geral: 27 categorias com termos-semente em pt/en/es/de, `fr` opcional por categoria (editável;
    o teste recusa termo repetido entre categorias). `POST /api/varredura` cria uma mineração por idioma,
    status 'na fila', e roda uma depois da outra. A categoria do canal sai dos termos que o acharam.
 1. `busca.py` — busca pelo yt-dlp na página de resultados (`hl`/`gl`/`sp`), **sem gastar cota**. Cache de 12 h no SQLite.
@@ -47,7 +47,7 @@ Painel local que acha canais novos do YouTube com muitas views e poucos vídeos,
     - `candidatos.py` — a varredura testa uma fatia (`candidatos`, padrão 15/idioma); 2 buscas sem aprovar
       = descartado; quem aprova espera promoção no painel, que escreve no `nichos.json` (`nichos.adicionar`).
 
-11. `agenda.py` — varredura automática do nicho do canal (`economia_paises`, pt/en/es, ~1.000 unidades):
+11. `agenda.py` — varredura automática do nicho do canal (`economia_paises`, pt/en/es/de/fr, ~1.750 unidades):
     enfileirada ao abrir o app se a última tem 24 h+, roda depois do "Atualizar números"; com a janela aberta,
     confere de hora em hora. A hora fica em `meta.varredura_auto`, gravada ao enfileirar (403 espera o dia seguinte).
     O painel acha a fila ao abrir e ao voltar o foco (`conferirFila`).

@@ -14,16 +14,20 @@ from pathlib import Path
 from typing import Any
 
 ARQUIVO = Path(__file__).parent / "nichos.json"
-MERCADOS: dict[str, str] = {"pt": "BR", "en": "US", "es": "MX", "de": "DE"}  # idioma -> país da busca
+MERCADOS: dict[str, str] = {"pt": "BR", "en": "US", "es": "MX", "de": "DE", "fr": "FR"}  # idioma -> país da busca
+# Toda categoria tem estes; os outros idiomas são opcionais (francês só onde fez sentido semear termos).
+OBRIGATORIOS = ("pt", "en", "es", "de")
 
 
 @cache
 def carregar() -> dict[str, dict[str, Any]]:
     dados: dict[str, dict[str, Any]] = json.loads(ARQUIVO.read_text(encoding="utf-8"))
     for cid, cat in dados.items():
-        faltam = set(MERCADOS) - cat.keys()
+        faltam = set(OBRIGATORIOS) - cat.keys()
         if "nome" not in cat or faltam:
             raise ValueError(f"nichos.json: categoria {cid!r} sem nome ou sem idiomas {sorted(faltam)}")
+        for i in MERCADOS:
+            cat.setdefault(i, [])
     return dados
 
 
@@ -59,7 +63,8 @@ def _serializar(dados: dict[str, dict[str, Any]]) -> str:
     blocos = []
     for cid, cat in dados.items():
         linhas = [f'    "nome": {json.dumps(cat["nome"], ensure_ascii=False)}']
-        linhas += [f'    "{i}": {json.dumps(cat[i], ensure_ascii=False)}' for i in MERCADOS]
+        linhas += [f'    "{i}": {json.dumps(cat[i], ensure_ascii=False)}' for i in MERCADOS
+                   if i in OBRIGATORIOS or cat[i]]  # opcional vazio não suja o arquivo
         blocos.append(f"  {json.dumps(cid)}: {{\n" + ",\n".join(linhas) + "\n  }")
     return "{\n" + ",\n".join(blocos) + "\n}\n"
 

@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const CAMPOS_NUM = ["max_videos", "idade_max_dias", "min_views", "por_termo"];
 const FASES = {buscando: "Buscando no YouTube", "lendo canais": "Lendo estatísticas dos canais",
                aprofundando: "Analisando vídeos dos candidatos"};
-const IDIOMAS = {pt: "Português", en: "Inglês", es: "Espanhol", de: "Alemão"};
+const IDIOMAS = {pt: "Português", en: "Inglês", es: "Espanhol", de: "Alemão", fr: "Francês"};
 const IDIOMAS_PADRAO = ["pt", "en"];
 const SEGUNDOS_POR_TERMO = 7 / 2;  // ~5 s por busca de 40 resultados + 1,5 s de pausa, 2 em paralelo
 

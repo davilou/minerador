@@ -8,10 +8,15 @@ import pytest
 import nichos
 
 
+def test_frances_e_opcional_mas_buscavel() -> None:
+    assert nichos.termos("fr", ["economia_paises"])
+    assert nichos.termos("fr", ["games"]) == []  # categoria sem "fr" no arquivo não quebra
+
+
 def test_arquivo_valido_e_grande() -> None:
     dados = nichos.carregar()
     assert len(dados) >= 25
-    for idioma in nichos.MERCADOS:
+    for idioma in nichos.OBRIGATORIOS:  # opcional (fr) só tem termos onde foi semeado
         assert len(nichos.termos(idioma, list(dados))) >= 90
 
 
@@ -32,7 +37,7 @@ def test_categorias_de_ignora_termo_digitado_a_mao() -> None:
 
 def test_termos_recusa_idioma_ou_categoria_desconhecidos() -> None:
     with pytest.raises(ValueError):
-        nichos.termos("fr", ["historia"])
+        nichos.termos("it", ["historia"])
     with pytest.raises(ValueError):
         nichos.termos("pt", ["nao_existe"])
 
@@ -60,9 +65,9 @@ def test_adicionar_termo_em_categoria_existente(copia: Path) -> None:
 
 
 def test_adicionar_cria_categoria_nova(copia: Path) -> None:
-    assert nichos.adicionar("billionaire ceo", "en", None, "Romance de Bilionário") == "romance_de_bilionario"
+    assert nichos.adicionar("romance bilionario ingles", "en", None, "Romance de Bilionário") == "romance_de_bilionario"
     cat = nichos.carregar()["romance_de_bilionario"]
-    assert cat["nome"] == "Romance de Bilionário" and cat["en"] == ["billionaire ceo"] and cat["pt"] == []
+    assert cat["nome"] == "Romance de Bilionário" and cat["en"] == ["romance bilionario ingles"] and cat["pt"] == []
 
 
 def test_adicionar_recusa_repetido_e_categoria_errada(copia: Path) -> None:
